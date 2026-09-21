@@ -1,6 +1,15 @@
-# 💬 WhatsApp Minimal Microservice
+---
+title: WhatsApp Gateway & AI Service
+emoji: 💬
+colorFrom: green
+colorTo: indigo
+sdk: docker
+app_port: 7860
+---
 
-A lightweight, zero-database WhatsApp microservice built with **Baileys** and **Express**.
+# 💬 WhatsApp Gateway & AI Agent Service
+
+A lightweight, multi-tenant WhatsApp gateway and AI assistant platform powered by Google Gemini 3.x, Baileys, and Express.
 
 ## 🌟 Key Features Included
 - **Zero Database Required**: Uses Baileys `useMultiFileAuthState` to save session credentials in the local `auth_info/` directory.
