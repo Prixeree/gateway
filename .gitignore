@@ -57,3 +57,10 @@ server.log
 
 # nuclei (security scanner) - external tool
 /nuclei/
+
+# WhatsApp session data
+/auth_info/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+._*

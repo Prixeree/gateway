@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Gateway & AI Agent Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0f1d;
+            --bg-secondary: #131b2e;
+            --bg-card: #182238;
+            --border-color: #23314f;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-green: #25D366;
+            --accent-green-hover: #20ba59;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-danger: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation */
+        .navbar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .navbar .logo {
+            font-size: 18px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+        }
+        .navbar .logo span { color: var(--accent-green); }
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+        .user-pill {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .role-tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+        }
+        .role-tag.ADMIN { background: #6366f1; color: #fff; }
+        .role-tag.USER { background: #059669; color: #fff; }
+
+        .btn-nav {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 7px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-nav:hover { background: var(--bg-card); border-color: var(--accent-blue); }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 28px 20px;
+            flex: 1;
+        }
+
+        /* Views */
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        /* Login Card */
+        .login-wrap {
+            min-height: calc(100vh - 150px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            padding: 36px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+        }
+        .login-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; text-align: center; }
+        .login-card p { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 24px; }
+
+        /* Metrics Cards */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .metric-card .title { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+        .metric-card .val { font-size: 28px; font-weight: 800; color: var(--text-main); }
+        .metric-card .desc { font-size: 11px; color: var(--accent-green); }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .card-header h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+        /* Form Controls */
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+        .input-row { display: flex; gap: 8px; }
+
+        select, input, textarea {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+        select { cursor: pointer; }
+        select:focus, input:focus, textarea:focus { border-color: var(--accent-green); }
+
+        .btn {
+            background: var(--accent-green);
+            color: #064e3b;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn:hover { background: var(--accent-green-hover); }
+        .btn-blue { background: var(--accent-blue); color: #fff; }
+        .btn-blue:hover { background: #2563eb; }
+        .btn-secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background: #1c273e; border-color: var(--accent-blue); }
+        .btn-danger { background: var(--accent-danger); color: #fff; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-block { width: 100%; }
+
+        /* Switch Toggle */
+        .switch-wrap { display: flex; align-items: center; justify-content: space-between; }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--border-color);
+            transition: .3s;
+            border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--accent-green); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* Status Badges */
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge.CONNECTED { background: #059669; color: #ecfdf5; }
+        .badge.CONNECTING { background: #d97706; color: #fffbeb; }
+        .badge.QR_READY { background: #2563eb; color: #eff6ff; }
+        .badge.DISCONNECTED { background: #dc2626; color: #fef2f2; }
+
+        /* QR Container */
+        #qr-box {
+            width: 200px;
+            height: 200px;
+            background: #fff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px auto;
+            overflow: hidden;
+        }
+        #qr-box img { width: 100%; height: 100%; object-fit: contain; }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-top: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+        th, td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); }
+        th { background: var(--bg-card); color: var(--text-muted); font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 480px;
+            padding: 28px;
+        }
+
+        /* Log console */
+        .log-box {
+            background: #050811;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #10b981;
+            max-height: 120px;
+            overflow-y: auto;
+            width: 100%;
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+            z-index: 2000;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <span>⚡</span> WA-Gateway <span>AI</span>
+        </div>
+        <div class="nav-right" id="nav-user-area" style="display: none;">
+            <button class="btn-nav" id="btn-toggle-view" onclick="toggleAdminUserView()" style="display: none;">Switch to My WA</button>
+            <div class="user-pill">
+                <span id="nav-user-name">User</span>
+                <span id="nav-user-role" class="role-tag USER">USER</span>
+            </div>
+            <button class="btn-nav" onclick="logoutApp()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- ==================== VIEW 1: LOGIN ==================== -->
+        <div id="view-login" class="view-section active">
+            <div class="login-wrap">
+                <div class="login-card">
+                    <!-- Auth Tabs -->
+                    <div style="display: flex; gap: 8px; margin-bottom: 24px; background: var(--bg-primary); padding: 4px; border-radius: 10px; border: 1px solid var(--border-color);">
+                        <button id="tab-btn-signin" class="btn btn-block" style="padding: 8px; font-size: 13px;" onclick="switchAuthTab('signin')">Sign In</button>
+                        <button id="tab-btn-signup" class="btn btn-secondary btn-block" style="padding: 8px; font-size: 13px;" onclick="switchAuthTab('signup')">Create Account</button>
+                    </div>
+
+                    <!-- Sign In Form -->
+                    <div id="auth-signin-form">
+                        <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 6px; text-align: center;">Welcome Back</h2>
+                        <p style="font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px;">Enter your credentials to access your WhatsApp & AI</p>
+
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="login-email" placeholder="you@example.com" value="admin@gateway.local" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="login-password" placeholder="••••••••" value="admin123" />
+                        </div>
+
+                        <button class="btn btn-block" style="margin-top: 10px;" onclick="submitLogin()">Log In</button>
+
+                        <div style="margin-top: 16px; font-size: 12px; color: var(--text-muted); text-align: center;">
+                            Default Admin: <code>admin@gateway.local</code> / <code>admin123</code>
+                        </div>
+                    </div>
+
+                    <!-- Create Account Form -->
+                    <div id="auth-signup-form" style="display: none;">
+                        <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 6px; text-align: center;">Create Account</h2>
+                        <p style="font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px;">Get your own WhatsApp API & AI Agent in seconds</p>
+
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="reg-name" placeholder="John Doe" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="reg-email" placeholder="you@company.com" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Create Password</label>
+                            <input type="password" id="reg-password" placeholder="At least 6 characters" />
+                        </div>
+
+                        <button class="btn btn-blue btn-block" style="margin-top: 10px;" onclick="submitRegister()">Create Account & Get Started</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== VIEW 2: ADMIN PANEL ==================== -->
+        <div id="view-admin" class="view-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <div>
+                    <h2 style="font-size: 24px; font-weight: 800;">👑 Admin Overview</h2>
+                    <p style="font-size: 13px; color: var(--text-muted);">Manage all client accounts, WhatsApp instances, and AI agent workloads</p>
+                </div>
+                <button class="btn btn-blue" onclick="openCreateUserModal()">+ Add New User</button>
+            </div>
+
+            <!-- Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="title">Total Users</span>
+                    <span class="val" id="metric-users">0</span>
+                    <span class="desc">Active platform accounts</span>
+                </div>
+                <div class="metric-card">
+                    <span class="title">Connected WhatsApp Accounts</span>
+                    <span class="val" id="metric-sessions">0</span>
+                    <span class="desc">Active Baileys instances</span>
+                </div>
+                <div class="metric-card">
+                    <span class="title">AI Messages Processed</span>
+                    <span class="val" id="metric-ai-msgs">0</span>
+                    <span class="desc">Automated replies generated</span>
+                </div>
+                <div class="metric-card">
+                    <span class="title">Total Message Volume</span>
+                    <span class="val" id="metric-total-msgs">0</span>
+                    <span class="desc">Inbound & outbound</span>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header">
+                    <h3>👥 Managed Users</h3>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name & Email</th>
+                                <th>Role</th>
+                                <th>WhatsApp Status</th>
+                                <th>Connected Phone</th>
+                                <th>AI Agent</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Message Logs -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>📊 Recent Message & AI Activity</h3>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>User</th>
+                                <th>Direction</th>
+                                <th>Contact JID</th>
+                                <th>Content</th>
+                                <th>AI Generated?</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table-body">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== VIEW 3: USER DASHBOARD ==================== -->
+        <div id="view-user" class="view-section">
+            <div style="margin-bottom: 24px;">
+                <h2 style="font-size: 24px; font-weight: 800;">📱 My WhatsApp & AI Agent</h2>
+                <p style="font-size: 13px; color: var(--text-muted);">Connect your WhatsApp account, train your AI assistant, and test messages</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Column 1: Connection & Test -->
+                <div style="display: flex; flex-direction: column; gap: 24px;">
+                    <!-- WhatsApp Connection Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📱 WhatsApp Connection</h3>
+                            <span id="user-status-badge" class="badge DISCONNECTED">DISCONNECTED</span>
+                        </div>
+
+                        <div id="qr-box">
+                            <span style="color: var(--text-muted); font-size: 12px;">Loading QR...</span>
+                        </div>
+                        <p id="connected-phone-text" style="font-size: 13px; text-align: center; color: var(--text-muted); margin-bottom: 12px;"></p>
+
+                        <div class="form-group">
+                            <label>Or connect via 8-Digit Pairing Code:</label>
+                            <div class="input-row">
+                                <select id="pair-country" style="max-width: 140px;">
+                                    <option value="91" selected>🇮🇳 +91 (India)</option>
+                                    <option value="1">🇺🇸/🇨🇦 +1 (US)</option>
+                                    <option value="44">🇬🇧 +44 (UK)</option>
+                                    <option value="971">🇦🇪 +971 (UAE)</option>
+                                    <option value="966">🇸🇦 +966 (Saudi)</option>
+                                    <option value="92">🇵🇰 +92 (Pakistan)</option>
+                                    <option value="880">🇧🇩 +880 (Bangladesh)</option>
+                                    <option value="62">🇮🇩 +62 (Indonesia)</option>
+                                    <option value="234">🇳🇬 +234 (Nigeria)</option>
+                                    <option value="55">🇧🇷 +55 (Brazil)</option>
+                                    <option value="49">🇩🇪 +49 (Germany)</option>
+                                    <option value="33">🇫🇷 +33 (France)</option>
+                                    <option value="61">🇦🇺 +61 (Australia)</option>
+                                </select>
+                                <input type="text" id="pair-phone" placeholder="9876543210" />
+                                <button class="btn btn-secondary" onclick="requestPairingCode()">Get Code</button>
+                            </div>
+                            <div id="pairing-code-display" style="font-size: 20px; font-weight: 800; color: var(--accent-green); margin-top: 8px; text-align: center;"></div>
+                        </div>
+
+                        <button class="btn btn-danger btn-block" style="margin-top: 6px;" onclick="disconnectWhatsApp()">Disconnect / Clear Session</button>
+                    </div>
+
+                    <!-- Quick Sender -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🚀 Quick Test Sender</h3>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Recipient:</label>
+                            <div class="input-row">
+                                <select id="send-country" style="max-width: 140px;" onchange="updateSendPreview()">
+                                    <option value="91" selected>🇮🇳 +91 (India)</option>
+                                    <option value="1">🇺🇸/🇨🇦 +1 (US)</option>
+                                    <option value="44">🇬🇧 +44 (UK)</option>
+                                    <option value="971">🇦🇪 +971 (UAE)</option>
+                                    <option value="966">🇸🇦 +966 (Saudi)</option>
+                                    <option value="92">🇵🇰 +92 (Pakistan)</option>
+                                    <option value="880">🇧🇩 +880 (Bangladesh)</option>
+                                    <option value="62">🇮🇩 +62 (Indonesia)</option>
+                                </select>
+                                <input type="text" id="send-to" placeholder="9876543210" oninput="updateSendPreview()" />
+                            </div>
+                            <div id="send-preview" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Target: +91</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Message Text:</label>
+                            <textarea id="send-text" rows="2" placeholder="Hello from WhatsApp Gateway!"></textarea>
+                            <button class="btn btn-block" style="margin-top: 8px;" onclick="sendManualText()">Send Message</button>
+                        </div>
+
+                        <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 12px;">
+                            <label>Send File (Image / Document / PDF URL):</label>
+                            <input type="text" id="send-file-url" placeholder="https://example.com/file.pdf" />
+                            <input type="text" id="send-file-caption" placeholder="Caption (optional)" style="margin-top: 6px;" />
+                            <button class="btn btn-secondary btn-block" style="margin-top: 6px;" onclick="sendManualFile()">Send File</button>
+                        </div>
+
+                        <div class="log-box" id="user-log-box">> Ready</div>
+                    </div>
+                </div>
+
+                <!-- Column 2: AI Agent Configuration -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🤖 AI Agent Service</h3>
+                        <div class="switch-wrap">
+                            <label class="switch">
+                                <input type="checkbox" id="ai-toggle" onchange="toggleAiStatus(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                        When active, your AI Agent will automatically read and intelligently reply to incoming WhatsApp messages based on your instructions.
+                    </p>
+
+                    <div class="form-group">
+                        <label>Google Gemini API Key:</label>
+                        <input type="password" id="ai-api-key" placeholder="AIzaSy..." />
+                        <span style="font-size: 11px; color: var(--text-muted);">Get a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--accent-blue);">Google AI Studio</a></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>AI Model:</label>
+                        <select id="ai-model">
+                            <option value="gemini-3.0-flash">Gemini 3.0 Flash (Recommended - Ultra Fast)</option>
+                            <option value="gemini-3.5-flash">Gemini 3.5 Flash (Balanced Performance & Intelligence)</option>
+                            <option value="gemini-3.0-pro">Gemini 3.0 Pro (Highest Reasoning & Complex Tasks)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <label style="margin-bottom: 0;">System Prompt / AI Persona:</label>
+                            <select id="ai-preset-select" style="max-width: 170px; padding: 4px 8px; font-size: 11px;" onchange="applyPromptPreset(this.value)">
+                                <option value="">Select Template...</option>
+                                <option value="support">Customer Support</option>
+                                <option value="sales">Sales Assistant</option>
+                                <option value="booking">Appointment Booking</option>
+                            </select>
+                        </div>
+                        <textarea id="ai-prompt" rows="8" placeholder="You are an automated WhatsApp customer service representative. Reply politely, concisely, and help customers with their queries..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Reply Scope:</label>
+                        <select id="ai-scope">
+                            <option value="ALL_PRIVATE">All Private Chats (Recommended - ignores groups)</option>
+                            <option value="ALL_CHATS">All Chats (Private & Groups)</option>
+                            <option value="KEYWORD_ONLY">Only When Trigger Keyword is Present</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="keyword-group" style="display: none;">
+                        <label>Trigger Keyword:</label>
+                        <input type="text" id="ai-keyword" placeholder="e.g. #ask, help, info" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Human Typing Delay (ms):</label>
+                        <input type="number" id="ai-delay" value="1500" min="500" max="5000" step="250" />
+                        <span style="font-size: 11px; color: var(--text-muted);">Displays "typing..." before replying to simulate human behavior.</span>
+                    </div>
+
+                    <div class="form-group" style="background: var(--bg-primary); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div class="switch-wrap">
+                            <div>
+                                <label style="margin-bottom: 2px; font-weight: 600; cursor: pointer;" for="ai-reply-unknown">Message All Unknown Numbers</label>
+                                <span style="font-size: 11px; color: var(--text-muted); display: block;">
+                                    When ON, AI will reply to any new/unknown sender. When OFF, AI only messages contacts you explicitly select.
+                                </span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="ai-reply-unknown" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-blue btn-block" style="margin-top: 10px;" onclick="saveAiConfig()">Save AI Settings</button>
+                </div>
+            </div>
+
+            <!-- Contacts & Client Permissions Section -->
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header">
+                    <div>
+                        <h3>👥 Contact & Client AI Permissions</h3>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                            Manually select which clients or contacts the AI is allowed to message.
+                        </p>
+                    </div>
+                    <button class="btn btn-secondary" onclick="toggleAddContactForm()">+ Add Contact</button>
+                </div>
+
+                <!-- Add Contact Expandable Form -->
+                <div id="add-contact-form" style="display: none; background: var(--bg-primary); padding: 16px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 16px;">
+                    <h4 style="font-size: 14px; margin-bottom: 12px;">Add / Tag Contact</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-muted);">Name</label>
+                            <input type="text" id="contact-name" placeholder="John Doe" />
+                        </div>
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-muted);">Country & Phone Number</label>
+                            <div class="input-row">
+                                <select id="contact-country" style="max-width: 130px;">
+                                    <option value="91" selected>🇮🇳 +91 (India)</option>
+                                    <option value="1">🇺🇸/🇨🇦 +1 (US)</option>
+                                    <option value="44">🇬🇧 +44 (UK)</option>
+                                    <option value="971">🇦🇪 +971 (UAE)</option>
+                                    <option value="966">🇸🇦 +966 (Saudi)</option>
+                                    <option value="92">🇵🇰 +92 (Pakistan)</option>
+                                    <option value="880">🇧🇩 +880 (Bangladesh)</option>
+                                    <option value="62">🇮🇩 +62 (Indonesia)</option>
+                                </select>
+                                <input type="text" id="contact-phone" placeholder="9876543210" />
+                            </div>
+                        </div>
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-muted);">Category</label>
+                            <select id="contact-category">
+                                <option value="CLIENT" selected>Client (Customer)</option>
+                                <option value="LEAD">Lead (Prospect)</option>
+                                <option value="PERSONAL">Personal (Friends / Family)</option>
+                                <option value="BLOCKED">Blocked</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-muted);">AI Permission</label>
+                            <select id="contact-ai-allowed">
+                                <option value="1" selected>✅ Allow AI to message</option>
+                                <option value="0">❌ Do NOT allow AI (Manual only)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <label style="font-size: 11px; color: var(--text-muted);">Notes / Context for AI (e.g. VIP client, interested in shoe product)</label>
+                        <input type="text" id="contact-notes" placeholder="e.g. VIP client, interested in annual subscription" />
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                        <button class="btn btn-blue" onclick="submitAddContact()">Save Contact</button>
+                        <button class="btn btn-secondary" onclick="toggleAddContactForm()">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Contacts Table -->
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name & Phone</th>
+                                <th>Category</th>
+                                <th>AI Auto-Reply Allowed?</th>
+                                <th>Notes / AI Context</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contacts-table-body">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal: Add User (Admin) -->
+    <div class="modal-overlay" id="modal-create-user">
+        <div class="modal">
+            <h3 style="font-size: 18px; margin-bottom: 16px;">Create New User Account</h3>
+            
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="new-user-name" placeholder="John Doe" />
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="new-user-email" placeholder="user@company.com" />
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="new-user-password" placeholder="••••••••" />
+            </div>
+
+            <div class="form-group">
+                <label>Role</label>
+                <select id="new-user-role">
+                    <option value="USER" selected>Standard User</option>
+                    <option value="ADMIN">Administrator</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeCreateUserModal()">Cancel</button>
+                <button class="btn btn-blue" style="flex: 1;" onclick="submitCreateUser()">Create User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">Notification</div>
+
+    <script>
+        // App State
+        let currentUser = null;
+        let authToken = localStorage.getItem("token");
+        let sessionPollingInterval = null;
+        let adminPollingInterval = null;
+        let viewingAsAdmin = true;
+
+        // Prompt Presets
+        const presets = {
+            support: "You are a professional and friendly customer support agent for our company. Answer customer questions politely, help troubleshoot issues, and guide them clearly. Always keep your replies concise and under 3 paragraphs.",
+            sales: "You are an enthusiastic sales assistant. Welcome potential customers, introduce our services, answer pricing questions, and guide them to schedule a call or purchase. Speak persuasively and warmly.",
+            booking: "You are an appointment booking coordinator. Inquire about the customer's preferred date and time, collect their name and details, and confirm bookings with polite confirmation messages."
+        };
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById("toast");
+            t.innerText = msg;
+            t.style.borderColor = isError ? "var(--accent-danger)" : "var(--accent-green)";
+            t.style.color = isError ? "var(--accent-danger)" : "var(--accent-green)";
+            t.style.display = "block";
+            setTimeout(() => { t.style.display = "none"; }, 3500);
+        }
+
+        function logUser(msg, isError = false) {
+            const b = document.getElementById("user-log-box");
+            b.innerText += "\\n" + (isError ? "❌ " : "✅ ") + msg;
+            b.scrollTop = b.scrollHeight;
+        }
+
+        // Initialize on load
+        window.addEventListener("DOMContentLoaded", () => {
+            if (authToken) {
+                verifyToken();
+            } else {
+                showView("view-login");
+            }
+            document.getElementById("ai-scope").addEventListener("change", (e) => {
+                document.getElementById("keyword-group").style.display = e.target.value === "KEYWORD_ONLY" ? "block" : "none";
+            });
+        });
+
+        function showView(viewId) {
+            document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+            document.getElementById(viewId).classList.add("active");
+        }
+
+        async function verifyToken() {
+            try {
+                const res = await fetch("/api/auth/me", {
+                    headers: { "Authorization": "Bearer " + authToken }
+                });
+                if (!res.ok) throw new Error("Invalid token");
+                const data = await res.json();
+                currentUser = data.user;
+                setupLoggedInUI();
+            } catch {
+                logoutApp();
+            }
+        }
+
+        function setupLoggedInUI() {
+            document.getElementById("nav-user-area").style.display = "flex";
+            document.getElementById("nav-user-name").innerText = currentUser.name || currentUser.email;
+            const roleEl = document.getElementById("nav-user-role");
+            roleEl.innerText = currentUser.role;
+            roleEl.className = "role-tag " + currentUser.role;
+
+            if (currentUser.role === "ADMIN") {
+                document.getElementById("btn-toggle-view").style.display = "inline-block";
+                viewingAsAdmin = true;
+                showAdminView();
+            } else {
+                document.getElementById("btn-toggle-view").style.display = "none";
+                showUserView();
+            }
+        }
+
+        function toggleAdminUserView() {
+            viewingAsAdmin = !viewingAsAdmin;
+            const btn = document.getElementById("btn-toggle-view");
+            if (viewingAsAdmin) {
+                btn.innerText = "Switch to My WA";
+                showAdminView();
+            } else {
+                btn.innerText = "Switch to Admin Panel";
+                showUserView();
+            }
+        }
+
+        function switchAuthTab(tab) {
+            const signinForm = document.getElementById("auth-signin-form");
+            const signupForm = document.getElementById("auth-signup-form");
+            const signinBtn = document.getElementById("tab-btn-signin");
+            const signupBtn = document.getElementById("tab-btn-signup");
+
+            if (tab === "signin") {
+                signinForm.style.display = "block";
+                signupForm.style.display = "none";
+                signinBtn.className = "btn btn-block";
+                signupBtn.className = "btn btn-secondary btn-block";
+            } else {
+                signinForm.style.display = "none";
+                signupForm.style.display = "block";
+                signinBtn.className = "btn btn-secondary btn-block";
+                signupBtn.className = "btn btn-blue btn-block";
+            }
+        }
+
+        async function submitRegister() {
+            const name = document.getElementById("reg-name").value.trim();
+            const email = document.getElementById("reg-email").value.trim();
+            const password = document.getElementById("reg-password").value.trim();
+            if (!email || !password) return alert("Please fill in email and password");
+            if (password.length < 6) return alert("Password must be at least 6 characters");
+
+            try {
+                const res = await fetch("/api/auth/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || "Registration failed");
+
+                authToken = data.token;
+                localStorage.setItem("token", authToken);
+                currentUser = data.user;
+                showToast("Account created! Welcome, " + (data.user.name || "User") + "!");
+                setupLoggedInUI();
+            } catch (err) {
+                alert("Registration error: " + err.message);
+            }
+        }
+
+        async function submitLogin() {
+            const email = document.getElementById("login-email").value.trim();
+            const password = document.getElementById("login-password").value.trim();
+            if (!email || !password) return alert("Please fill in email and password");
+
+            try {
+                const res = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || "Login failed");
+
+                authToken = data.token;
+                localStorage.setItem("token", authToken);
+                currentUser = data.user;
+                setupLoggedInUI();
+            } catch (err) {
+                alert("Login error: " + err.message);
+            }
+        }
+
+        function logoutApp() {
+            localStorage.removeItem("token");
+            authToken = null;
+            currentUser = null;
+            if (sessionPollingInterval) clearInterval(sessionPollingInterval);
+            if (adminPollingInterval) clearInterval(adminPollingInterval);
+            document.getElementById("nav-user-area").style.display = "none";
+            showView("view-login");
+        }
+
+        // ==================== ADMIN PANEL FUNCTIONS ====================
+        function showAdminView() {
+            showView("view-admin");
+            if (sessionPollingInterval) clearInterval(sessionPollingInterval);
+            loadAdminData();
+            if (!adminPollingInterval) adminPollingInterval = setInterval(loadAdminData, 4000);
+        }
+
+        async function loadAdminData() {
+            if (!authToken) return;
+            try {
+                // Metrics
+                const mRes = await fetch("/api/admin/metrics", {
+                    headers: { "Authorization": "Bearer " + authToken }
+                });
+                const mData = await mRes.json();
+                document.getElementById("metric-users").innerText = mData.totalUsers || 0;
+                document.getElementById("metric-sessions").innerText = mData.activeSessions || 0;
+                document.getElementById("metric-ai-msgs").innerText = mData.totalAiMessages || 0;
+                document.getElementById("metric-total-msgs").innerText = mData.totalMessages || 0;
+
+                // Users
+                const uRes = await fetch("/api/admin/users", {
+                    headers: { "Authorization": "Bearer " + authToken }
+                });
+                const uData = await uRes.json();
+                renderUsersTable(uData.users || []);
+
+                // Logs
+                const lRes = await fetch("/api/admin/logs", {
+                    headers: { "Authorization": "Bearer " + authToken }
+                });
+                const lData = await lRes.json();
+                renderLogsTable(lData.logs || []);
+            } catch (err) {
+                console.error("Failed to load admin data", err);
+            }
+        }
+
+        function renderUsersTable(users) {
+            const tbody = document.getElementById("users-table-body");
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td>
+                        <strong>${escapeHtml(u.name || "User")}</strong><br>
+                        <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(u.email)}</span>
+                    </td>
+                    <td><span class="role-tag ${u.role}">${u.role}</span></td>
+                    <td><span class="badge ${u.session_status || 'DISCONNECTED'}">${u.session_status || 'DISCONNECTED'}</span></td>
+                    <td>${u.phone ? '+' + u.phone : '<span style="color:var(--text-muted);">None</span>'}</td>
+                    <td>
+                        <span style="color: ${u.ai_enabled ? 'var(--accent-green)' : 'var(--text-muted)'}; font-weight:600;">
+                            ${u.ai_enabled ? '● Active' : '○ Disabled'}
+                        </span>
+                    </td>
+                    <td>
+                        ${u.id !== currentUser.id ? `
+                            <button class="btn btn-danger" style="padding:4px 10px; font-size:11px;" onclick="deleteUser(${u.id}, '${escapeHtml(u.email)}')">Delete</button>
+                        ` : '<span style="font-size:11px; color:var(--text-muted);">Current User</span>'}
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function renderLogsTable(logs) {
+            const tbody = document.getElementById("logs-table-body");
+            tbody.innerHTML = logs.map(l => `
+                <tr>
+                    <td style="font-size:11px; color:var(--text-muted);">${new Date(l.created_at).toLocaleTimeString()}</td>
+                    <td>${escapeHtml(l.user_name || l.user_email || 'User')}</td>
+                    <td>
+                        <span style="color:${l.direction === 'INBOUND' ? 'var(--accent-blue)' : 'var(--accent-green)'}; font-weight:600;">
+                            ${l.direction === 'INBOUND' ? '⬇ In' : '⬆ Out'}
+                        </span>
+                    </td>
+                    <td style="font-family:monospace; font-size:11px;">${escapeHtml(l.from_jid)}</td>
+                    <td style="max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(l.content || '')}</td>
+                    <td>
+                        ${l.is_ai_reply ? '<span style="color:var(--accent-purple); font-weight:700;">🤖 AI Reply</span>' : '<span style="color:var(--text-muted);">Manual</span>'}
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openCreateUserModal() { document.getElementById("modal-create-user").classList.add("active"); }
+        function closeCreateUserModal() { document.getElementById("modal-create-user").classList.remove("active"); }
+
+        async function submitCreateUser() {
+            const name = document.getElementById("new-user-name").value.trim();
+            const email = document.getElementById("new-user-email").value.trim();
+            const password = document.getElementById("new-user-password").value.trim();
+            const role = document.getElementById("new-user-role").value;
+            if (!email || !password) return alert("Email and password required");
+
+            try {
+                const res = await fetch("/api/admin/users", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + authToken
+                    },
+                    body: JSON.stringify({ name, email, password, role })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || "Failed to create user");
+
+                closeCreateUserModal();
+                showToast("User created successfully!");
+                loadAdminData();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        async function deleteUser(id, email) {
+            if (!confirm(`Are you sure you want to delete ${email}? This will kill their WhatsApp session.`)) return;
+            try {
+                const res = await fetch(`/api/admin/users/${id}`, {
+                    method: "DELETE",
+                    headers: { "Authorization": "Bearer " + authToken }
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || "Failed to delete user");
+                showToast("User deleted");
+                loadAdminData();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        // ==================== USER DASHBOARD FUNCTIONS ====================
+        function showUserView() {
+            showView("view-user");
+            if (adminPollingInterval) clearInterval(adminPollingInterval);
+            loadUserSession();
+            loadAiConfig();
+            loadContacts();
+            if (!sessionPollingInterval) sessionPollingInterval = setInterval(loadUserSession, 3000);
+        }
+
+        async function loadUserSession() {
+            if (!authToken) return;
+            try {
+                const res = await fetch("/api/user/session", {
+                    headers: { "Authorization": "Bearer " + authToken }
+                });
+                const data = await res.json();
+
+                const badge = document.getElementById("user-status-badge");
+                badge.className = "badge " + data.status;
+                badge.innerText = data.status;
+
+                const qrBox = document.getElementById("qr-box");
+                const phoneText = document.getElementById("connected-phone-text");
+
+                if (data.connected && data.phone) {
+                    qrBox.innerHTML = '<span style="color:var(--accent-green); font-weight:700; font-size:16px;">✅ Connected!</span>';
+                    phoneText.innerText = 'Connected Phone: +' + data.phone;
+                } else if (data.qr) {
+                    qrBox.innerHTML = `<img src="${data.qr}" alt="QR Code" />`;
+                    phoneText.innerText = 'Scan QR code in WhatsApp > Linked Devices';
+                } else {
+                    qrBox.innerHTML = '<span style="color:var(--text-muted); font-size:12px;">Initializing session...</span>';
+                    phoneText.innerText = '';
+                }
+            } catch (err) {
+                console.error("Session fetch error", err);
+            }
+        }
+
+        async function requestPairingCode() {
+            const countryCode = document.getElementById("pair-country").value;
+            const phone = document.getElementById("pair-phone").value.trim();
+            if (!phone) return alert("Please enter phone number");
+
+            logUser("Requesting pairing code for +" + countryCode + " " + phone + "...");
+            try {
+                const res = await fetch("/api/user/pair", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + authToken
+                    },
+                    body: JSON.stringify({ phone, countryCode })
+                });
+                const data = await res.json();
+                if (data.pairingCode) {
+                    document.getElementById("pairing-code-display").innerText = "Code: " + data.pairingCode;
+                    logUser("Pairing Code: " + data.pairingCode);
+                } else {
+                    logUser(data.error || "Failed to get pairing code", true);
+                    alert(data.error || "Failed to get code");
+                }
+            } catch (err) {
+                logUser("Error: " + err.message, true);
+            }
+        }
+
+        async function disconnectWhatsApp() {
+            if (!confirm("Are you sure you want to disconnect this WhatsApp session?")) return;
+            logUser("Disconnecting WhatsApp...");
+            try {
+                await fetch("/api/user/logout", {
+                    method: "POST",
+                    headers: { "Authorization": "Bearer " + authToken }
+                });
+                document.getElementById("pairing-code-display").innerText = "";
+                showToast("WhatsApp session disconnected");
+                loadUserSession();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        // AI Config
+        async function loadAiConfig() {
+            try {
+                const res = await fetch("/api/user/ai-config", {
+                    headers: { "Authorization": "Bearer " + authToken }
+                });
+                const data = await res.json();
+                const c = data.config;
+                if (!c) return;
+
+                document.getElementById("ai-toggle").checked = !!c.is_enabled;
+                document.getElementById("ai-api-key").value = c.api_key || "";
+                document.getElementById("ai-model").value = c.model || "gemini-3.0-flash";
+                document.getElementById("ai-prompt").value = c.system_prompt || "";
+                document.getElementById("ai-scope").value = c.scope || "ALL_PRIVATE";
+                document.getElementById("ai-keyword").value = c.keyword_trigger || "";
+                document.getElementById("ai-delay").value = c.reply_delay_ms || 1500;
+                document.getElementById("keyword-group").style.display = c.scope === "KEYWORD_ONLY" ? "block" : "none";
+                document.getElementById("ai-reply-unknown").checked = c.reply_unknown !== 0;
+            } catch (err) {
+                console.error("AI config load error", err);
+            }
+        }
+
+        async function saveAiConfig() {
+            const is_enabled = document.getElementById("ai-toggle").checked;
+            const api_key = document.getElementById("ai-api-key").value.trim();
+            const model = document.getElementById("ai-model").value;
+            const system_prompt = document.getElementById("ai-prompt").value.trim();
+            const scope = document.getElementById("ai-scope").value;
+            const keyword_trigger = document.getElementById("ai-keyword").value.trim();
+            const reply_delay_ms = document.getElementById("ai-delay").value;
+            const reply_unknown = document.getElementById("ai-reply-unknown").checked;
+
+            try {
+                const res = await fetch("/api/user/ai-config", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + authToken
+                    },
+                    body: JSON.stringify({
+                        is_enabled, api_key, model, system_prompt, scope, keyword_trigger, reply_delay_ms, reply_unknown
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || "Failed to save");
+                showToast("AI Agent configuration saved!");
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        function toggleAiStatus(enabled) {
+            saveAiConfig();
+        }
+
+        // ==================== CONTACTS & CLIENT MANAGEMENT ====================
+        function toggleAddContactForm() {
+            const form = document.getElementById("add-contact-form");
+            form.style.display = form.style.display === "none" ? "block" : "none";
+        }
+
+        async function loadContacts() {
+            if (!authToken) return;
+            try {
+                const res = await fetch("/api/user/contacts", {
+                    headers: { "Authorization": "Bearer " + authToken }
+                });
+                const data = await res.json();
+                renderContactsTable(data.contacts || []);
+            } catch (err) {
+                console.error("Failed to load contacts", err);
+            }
+        }
+
+        function renderContactsTable(contacts) {
+            const tbody = document.getElementById("contacts-table-body");
+            if (!contacts.length) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">No contacts added yet. Incoming unknown numbers will appear here automatically, or you can add contacts above.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = contacts.map(c => `
+                <tr>
+                    <td>
+                        <strong>${escapeHtml(c.name || 'Unnamed')}</strong><br>
+                        <span style="font-size:11px; color:var(--text-muted);">+${escapeHtml(c.phone)}</span>
+                    </td>
+                    <td><span class="role-tag ${c.category}">${escapeHtml(c.category)}</span></td>
+                    <td>
+                        <label class="switch" style="transform: scale(0.85); vertical-align: middle;">
+                            <input type="checkbox" ${c.ai_allowed ? 'checked' : ''} onchange="toggleContactAi(${c.id}, this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                        <span style="font-size:12px; margin-left:6px; color: ${c.ai_allowed ? 'var(--accent-green)' : 'var(--text-muted)'}; font-weight:600;">
+                            ${c.ai_allowed ? 'Allowed' : 'Disabled'}
+                        </span>
+                    </td>
+                    <td style="max-width:220px; font-size:12px; color:var(--text-muted);">${escapeHtml(c.notes || '-')}</td>
+                    <td>
+                        <button class="btn btn-danger" style="padding:4px 10px; font-size:11px;" onclick="deleteContact(${c.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        async function submitAddContact() {
+            const name = document.getElementById("contact-name").value.trim();
+            const countryCode = document.getElementById("contact-country").value;
+            const phone = document.getElementById("contact-phone").value.trim();
+            const category = document.getElementById("contact-category").value;
+            const ai_allowed = document.getElementById("contact-ai-allowed").value === "1";
+            const notes = document.getElementById("contact-notes").value.trim();
+
+            if (!phone) return alert("Please enter phone number");
+
+            try {
+                const res = await fetch("/api/user/contacts", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + authToken
+                    },
+                    body: JSON.stringify({ name, countryCode, phone, category, ai_allowed, notes })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || "Failed to add contact");
+
+                showToast("Contact saved successfully!");
+                document.getElementById("contact-name").value = "";
+                document.getElementById("contact-phone").value = "";
+                document.getElementById("contact-notes").value = "";
+                toggleAddContactForm();
+                loadContacts();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        async function toggleContactAi(id, allowed) {
+            try {
+                await fetch(`/api/user/contacts/${id}/toggle-ai`, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + authToken
+                    },
+                    body: JSON.stringify({ ai_allowed: allowed })
+                });
+                showToast("AI permission updated!");
+                loadContacts();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        async function deleteContact(id) {
+            if (!confirm("Are you sure you want to remove this contact?")) return;
+            try {
+                await fetch(`/api/user/contacts/${id}`, {
+                    method: "DELETE",
+                    headers: { "Authorization": "Bearer " + authToken }
+                });
+                showToast("Contact deleted");
+                loadContacts();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        function applyPromptPreset(key) {
+            if (presets[key]) {
+                document.getElementById("ai-prompt").value = presets[key];
+            }
+        }
+
+        // Test Sender
+        function updateSendPreview() {
+            const country = document.getElementById("send-country").value;
+            let raw = document.getElementById("send-to").value.trim();
+            const preview = document.getElementById("send-preview");
+
+            if (!raw) {
+                preview.innerText = "Target: +" + country + " (enter number)";
+                return;
+            }
+            if (raw.includes("@g.us")) {
+                preview.innerText = "Target: Group JID (" + raw + ")";
+                return;
+            }
+
+            let clean = raw.replace(/[^0-9]/g, "");
+            if (clean.startsWith("0")) clean = clean.replace(/^0+/, "");
+            if (!clean.startsWith(country)) clean = country + clean;
+            preview.innerText = "Target JID: +" + clean + "@s.whatsapp.net";
+        }
+
+        async function sendManualText() {
+            const countryCode = document.getElementById("send-country").value;
+            const to = document.getElementById("send-to").value.trim();
+            const text = document.getElementById("send-text").value.trim();
+            if (!to || !text) return alert("Recipient and message text required");
+
+            logUser("Sending message to " + to + "...");
+            try {
+                const res = await fetch("/api/user/send-text", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + authToken
+                    },
+                    body: JSON.stringify({ to, text, countryCode })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    logUser("Message delivered! ID: " + data.messageId);
+                    showToast("Message sent successfully");
+                } else {
+                    logUser(data.error || "Send failed", true);
+                    alert(data.error || "Failed to send");
+                }
+            } catch (err) {
+                logUser("Error: " + err.message, true);
+            }
+        }
+
+        async function sendManualFile() {
+            const countryCode = document.getElementById("send-country").value;
+            const to = document.getElementById("send-to").value.trim();
+            const fileUrl = document.getElementById("send-file-url").value.trim();
+            const caption = document.getElementById("send-file-caption").value.trim();
+            if (!to || !fileUrl) return alert("Recipient and file URL required");
+
+            logUser("Sending file to " + to + "...");
+            try {
+                const res = await fetch("/api/user/send-file", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + authToken
+                    },
+                    body: JSON.stringify({
+                        to, fileUrl, caption, countryCode, fileName: fileUrl.split("/").pop()
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    logUser("File sent! ID: " + data.messageId);
+                    showToast("File sent successfully");
+                } else {
+                    logUser(data.error || "Send failed", true);
+                    alert(data.error || "Failed to send file");
+                }
+            } catch (err) {
+                logUser("Error: " + err.message, true);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
